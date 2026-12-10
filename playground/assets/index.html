@@ -200,6 +200,7 @@
 <h2>Unicode URL</h2>
 <div>
   <code class="unicode-url"></code>
+  <code class="unicode-url-encoded"></code>
   <img src="./nested/テスト-測試-white space.png" />
 </div>
 
@@ -630,12 +631,14 @@
   import unicodeUrl from './テスト-測試-white space.js?url'
   text('.unicode-url', unicodeUrl)
 
+  import unicodeEncodedUrl from './テスト-測試-white%20space.js?url'
+  text('.unicode-url-encoded', unicodeEncodedUrl)
+
   import filenameIncludingSingleQuoteUrl from "./nested/with-single'quote.png"
   text('.filename-including-single-quote', filenameIncludingSingleQuoteUrl)
 
-  // TODO: is not supported yet (https://github.com/vitejs/vite/pull/16243)
-  // import percentUrl from './asset/percent%25.png?url'
-  // text('.percent-url', percentUrl)
+  import percentUrl from './asset/percent%25.png?url'
+  text('.percent-url', percentUrl)
 
   import cssUrl from './css/icons.css?url'
   text('.url-css', cssUrl)

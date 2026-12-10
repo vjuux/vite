@@ -37,6 +37,7 @@ import { moduleUrlToFilePath } from '../server/moduleUrl'
 import {
   bareImportRE,
   createDebugger,
+  decodeURIIfPossible,
   deepImportRE,
   getNpmPackageName,
   injectQuery,
@@ -65,6 +66,8 @@ export const optionalPeerDepId = '__vite-optional-peer-dep'
 const subpathImportsPrefix = '#'
 
 const relativePrefixRE = /^\.\.?(?:[/\\]|$)/
+// relative or root-absolute specifier with a percent-encoded char in its path
+const percentEncodedPathRE = /^\.{0,2}\/[^?#]*%[\da-f]{2}/i
 const startsWithWordCharRE = /^\w/
 
 const debug = createDebugger('vite:resolve-details', {
@@ -386,7 +389,30 @@ export function oxcResolvePlugin(
         return plugin
       },
     ),
+    percentDecodeResolvePlugin(),
   ]
+}
+
+/**
+ * Import specifiers are URLs, so `./foo%25.js` refers to the file `foo%.js`.
+ * The native resolver looks them up as file paths, so when a specifier with
+ * percent-encoded chars did not resolve, retry with the decoded path.
+ * The raw path is tried first so that files with a literal `%25` in their
+ * name keep resolving.
+ */
+function percentDecodeResolvePlugin(): Plugin {
+  return {
+    name: 'vite:resolve-percent-decode',
+    resolveId: {
+      filter: { id: percentEncodedPathRE },
+      handler(id, importer, opts) {
+        const { file, postfix } = splitFileAndPostfix(id)
+        const decoded = decodeURIIfPossible(file)
+        if (!decoded || decoded === file) return
+        return this.resolve(decoded + postfix, importer, opts)
+      },
+    },
+  }
 }
 
 function optimizerResolvePlugin(

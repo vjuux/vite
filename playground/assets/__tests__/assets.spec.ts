@@ -667,6 +667,22 @@ describe('unicode url', () => {
         : encodeURI(`/foo/bar/テスト-測試-white space.js`),
     )
   })
+
+  test('from percent-encoded js import', async () => {
+    expect(await page.textContent('.unicode-url-encoded')).toBe(
+      await page.textContent('.unicode-url'),
+    )
+  })
+})
+
+describe('percent url', () => {
+  test('from js import', async () => {
+    expect(await page.textContent('.percent-url')).toMatch(
+      isBundled
+        ? /\/foo\/bar\/assets\/percent_-[-\w]{8}\.png/
+        : '/foo/bar/asset/percent%25.png',
+    )
+  })
 })
 
 describe.runIf(isBuild)('encodeURI', () => {

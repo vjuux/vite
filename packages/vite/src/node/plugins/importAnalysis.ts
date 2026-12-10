@@ -48,6 +48,7 @@ import {
 import type { TransformPluginContext } from '../server/pluginContainer'
 import {
   createDebugger,
+  decodeURIIfPossible,
   generateCodeFrame,
   getFileStartIndex,
   getHash,
@@ -63,6 +64,7 @@ import {
   isJSRequest,
   moduleListContains,
   normalizePath,
+  partialEncodeURIPath,
   prettifyUrl,
   removeImportQuery,
   removeTimestampQuery,
@@ -597,8 +599,15 @@ export function importAnalysisPlugin(config: ResolvedConfig): Plugin {
               resolved,
               start,
             )
+            // the server decodes request URLs, so encode `%` in the file name.
+            // a specifier that is not a valid URL (e.g. `./100%.js`) is left
+            // to fail as in native ESM
+            const encodedModuleUrl =
+              !ssr && decodeURIIfPossible(specifier) !== undefined
+                ? partialEncodeURIPath(moduleUrl)
+                : moduleUrl
             const browserUrl = resolved
-              ? moduleUrlToBrowserUrl(moduleUrl, ssr ? '' : base)
+              ? moduleUrlToBrowserUrl(encodedModuleUrl, ssr ? '' : base)
               : specifier
             if (id != null) {
               environment.safeModulePaths.addId(id)
